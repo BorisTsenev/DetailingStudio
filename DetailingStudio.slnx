@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Data/">
+    <Project Path="DetailingStudio.Data.Models/DetailingStudio.Data.Models.csproj" Id="0678dda6-d5c4-4d62-a087-db3adc23c899" />
+  </Folder>
+  <Folder Name="/Services/" />
+  <Folder Name="/Tests/" />
+  <Folder Name="/Web/">
+    <Project Path="DetailingStudio/DetailingStudio.csproj" />
+  </Folder>
+  <Project Path="DetailingStudio.GCommon/DetailingStudio.GCommon.csproj" Id="ff395474-2bb7-49df-b77d-7dd240b87973" />
+</Solution>
