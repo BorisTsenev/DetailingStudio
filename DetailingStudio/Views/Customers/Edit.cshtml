@@ -1,4 +1,4 @@
-﻿@model DetailingStudio.Data.Models.Customer
+﻿@model CustomerFormModel
 
 @{
     ViewData["Title"] = "Edit Customer";
@@ -8,6 +8,7 @@
 
 <form class="studio-form" asp-controller="Customers"
       asp-action="Edit"
+      asp-route-id="@Model.Id"
       method="post">
 
     <input type="hidden" asp-for="Id" />

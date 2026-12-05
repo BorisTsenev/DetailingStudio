@@ -1,26 +1,26 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using DetailingStudio.Data;
-using DetailingStudio.Data.Models;
-using Microsoft.EntityFrameworkCore;
+using DetailingStudio.Web.ViewModels.Customers;
+using DetailingStudio.Services.Core;
+using DetailingStudio.Services.Core.Interfaces; 
 
 namespace DetailingStudio.Controllers
 {
     public class CustomersController : Controller
     {
-        private readonly DetailingStudioDbContext context;
-        public CustomersController(DetailingStudioDbContext context)
+        private readonly ICustomerService customerService;
+        public CustomersController(ICustomerService customerService)
         {
-            this.context = context;
+            this.customerService = customerService;
         }
         public async Task<IActionResult> Index()
         {
-            List<Customer> customers = await context.Customers.ToListAsync();
+            IEnumerable<CustomerViewModel> customers = await customerService.GetAllAsync();
             return View(customers);
         }
 
         public async Task<IActionResult> Details(int id)
         {
-            Customer? customer = await context.Customers.FirstOrDefaultAsync(c => c.Id == id);
+            CustomerViewModel? customer = await customerService.GetByIdAsync(id);
 
             if (customer == null)
             {
@@ -38,16 +38,14 @@ namespace DetailingStudio.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Customer customer)
+        public async Task<IActionResult> Create(CustomerFormModel customer)
         {
             if (!ModelState.IsValid)
             {
                 return View(customer);
             }
 
-            await context.Customers.AddAsync(customer);
-
-            await context.SaveChangesAsync();
+            await customerService.CreateAsync(customer);
 
             return RedirectToAction(nameof(Index));
         }
@@ -55,8 +53,7 @@ namespace DetailingStudio.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            Customer? customer = await context.Customers
-                .FirstOrDefaultAsync(c => c.Id == id);
+            CustomerFormModel? customer = await customerService.GetForEditAsync(id);
 
             if (customer == null)
             {
@@ -68,7 +65,7 @@ namespace DetailingStudio.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Customer customer)
+        public async Task<IActionResult> Edit([FromRoute] int id, CustomerFormModel customer)
         {
             if (id != customer.Id)
             {
@@ -80,8 +77,13 @@ namespace DetailingStudio.Controllers
                 return View(customer);
             }
 
-            context.Customers.Update(customer);
-            await context.SaveChangesAsync();
+            bool isEdited = await customerService.EditAsync(id, customer);
+
+            if (!isEdited)
+            {
+                return NotFound();
+            }
+
 
             return RedirectToAction(nameof(Index));
         }
@@ -89,8 +91,7 @@ namespace DetailingStudio.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            Customer? customer = await context.Customers
-                .FirstOrDefaultAsync(c => c.Id == id);
+            CustomerViewModel? customer = await customerService.GetByIdAsync(id);
 
             if (customer == null)
             {
@@ -105,14 +106,28 @@ namespace DetailingStudio.Controllers
         [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            Customer? customer = await context.Customers
-                .FirstOrDefaultAsync(c => c.Id == id);
-            if (customer == null)
+            CustomerDeleteResult result = await customerService.DeleteAsync(id);
+
+            if (result == CustomerDeleteResult.NotFound)
             {
                 return NotFound();
             }
-            context.Customers.Remove(customer);
-            await context.SaveChangesAsync();
+            if (result == CustomerDeleteResult.HasVehicles)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "This customer cannot be deleted because they have registered vehicles.");
+
+                var customer =
+                    await customerService.GetByIdAsync(id);
+
+                if (customer == null)
+                {
+                    return NotFound();
+                }
+
+                return View("Delete", customer);
+            }
             return RedirectToAction(nameof(Index));
         }
     }

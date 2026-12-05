@@ -1,4 +1,4 @@
-﻿@model IEnumerable<DetailingStudio.Data.Models.Customer>
+﻿@model IEnumerable<CustomerViewModel>
 @using DetailingStudio.Data.Models
 
 @{
@@ -20,7 +20,7 @@
     </thead>
 
     <tbody>
-        @foreach (Customer customer in Model)
+        @foreach (CustomerViewModel customer in Model)
         {
             <tr>
                 <td>@customer.FirstName</td>

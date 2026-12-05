@@ -22,6 +22,7 @@
     <ProjectReference Include="..\DetailingStudio.Data.Models\DetailingStudio.Data.Models.csproj" />
     <ProjectReference Include="..\DetailingStudio.Data\DetailingStudio.Data.csproj" />
     <ProjectReference Include="..\DetailingStudio.GCommon\DetailingStudio.GCommon.csproj" />
+    <ProjectReference Include="..\DetailingStudio.Services.Core\DetailingStudio.Services.Core.csproj" />
     <ProjectReference Include="..\DetailingStudio.Web.ViewModels\DetailingStudio.Web.ViewModels.csproj" />
   </ItemGroup>
 

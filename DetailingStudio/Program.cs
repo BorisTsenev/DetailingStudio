@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using DetailingStudio.Data.Common.Interfaces;
 using DetailingStudio.Data.Repositories;
+using DetailingStudio.Services.Core.Interfaces;
+using DetailingStudio.Services.Core;
 
 namespace DetailingStudio
 {
@@ -26,6 +28,9 @@ namespace DetailingStudio
             builder.Services.AddScoped(
                 typeof(IRepository<>),
                 typeof(Repository<>));
+
+
+            builder.Services.AddScoped<ICustomerService, CustomerService>();
 
             var app = builder.Build();
 
