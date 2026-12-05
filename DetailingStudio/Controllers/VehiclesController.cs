@@ -1,28 +1,41 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using DetailingStudio.Data;
-using Microsoft.EntityFrameworkCore;
-using DetailingStudio.Data.Models;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using DetailingStudio.Services.Core;
+using DetailingStudio.Services.Core.Interfaces;
+using DetailingStudio.Web.ViewModels.Vehicles;
 
 namespace DetailingStudio.Controllers
 {
     public class VehiclesController : Controller
     {
-        private readonly DetailingStudioDbContext context;
+        private readonly IVehicleService vehicleService;
+        private readonly ICustomerService customerService;
 
-        public VehiclesController(DetailingStudioDbContext context)
+        public VehiclesController(
+            IVehicleService vehicleService,
+            ICustomerService customerService)
         {
-            this.context = context;
+            this.vehicleService = vehicleService;
+            this.customerService = customerService;
         }
 
         public async Task<IActionResult> Index()
         {
-            List<Vehicle> vehicles = await context.Vehicles
-                .Include(v => v.Customer)
-                .Include(v => v.VehicleCategory)
-                .ToListAsync();
+            var vehicles = await vehicleService.GetAllAsync();
 
             return View(vehicles);
+        }
+
+        public async Task<IActionResult> Details(int id)
+        {
+            var vehicle = await vehicleService.GetByIdAsync(id);
+
+            if (vehicle == null)
+            {
+                return NotFound();
+            }
+
+            return View(vehicle);
         }
 
         [HttpGet]
@@ -30,139 +43,38 @@ namespace DetailingStudio.Controllers
         {
             await LoadVehicleFormData();
 
-
-            return View();
+            return View(new VehicleFormModel());
         }
-
-        private async Task LoadVehicleFormData()
-        {
-            List<Customer> customers = await context.Customers.ToListAsync();
-
-            ViewBag.Customers = customers;
-
-            ViewBag.CustomerOptions = customers
-                .Select(c => new SelectListItem
-                {
-                    Value = c.Id.ToString(),
-                    Text = $"{c.FirstName} {c.LastName} - {c.PhoneNumber}"
-                })
-                .ToList();
-
-            ViewBag.VehicleCategories = new SelectList(
-                await context.VehicleCategories.ToListAsync(),
-                "Id",
-                "Name");
-        }
-
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
-        Vehicle vehicle,
-        string ownerInput,
-        int? selectedCustomerId)
+        public async Task<IActionResult> Create(VehicleFormModel form)
         {
-            Customer? newCustomer = null;
-
-            if (selectedCustomerId.HasValue)
-            {
-                bool customerExists = await context.Customers
-                    .AnyAsync(c => c.Id == selectedCustomerId.Value);
-
-                if (!customerExists)
-                {
-                    ModelState.AddModelError(
-                        "CustomerId",
-                        "The selected customer does not exist.");
-                }
-                else
-                {
-                    vehicle.CustomerId = selectedCustomerId.Value;
-                }
-            }
-            else
-            {
-                string[] customerData = ownerInput.Split(
-                    " ",
-                    StringSplitOptions.RemoveEmptyEntries);
-
-                if (customerData.Length != 3)
-                {
-                    ModelState.AddModelError(
-                        "CustomerId",
-                        "Enter the customer as: FirstName LastName PhoneNumber");
-                }
-                else
-                {
-                    string firstName = customerData[0];
-                    string lastName = customerData[1];
-                    string phoneNumber = customerData[2];
-
-                    Customer? existingCustomer = await context.Customers
-                        .FirstOrDefaultAsync(c => c.PhoneNumber == phoneNumber);
-
-                    if (existingCustomer != null)
-                    {
-                        vehicle.CustomerId = existingCustomer.Id;
-                    }
-                    else
-                    {
-                        newCustomer = new Customer
-                        {
-                            FirstName = firstName,
-                            LastName = lastName,
-                            PhoneNumber = phoneNumber
-                        };
-                    }
-                }
-            }
-
-            ModelState.Remove(nameof(Vehicle.Customer));
-            ModelState.Remove(nameof(Vehicle.VehicleCategory));
-
             if (!ModelState.IsValid)
             {
                 await LoadVehicleFormData();
 
-                ViewBag.OwnerInput = ownerInput;
-
-                return View(vehicle);
+                return View(form);
             }
 
-            if (newCustomer != null)
+            var result = await vehicleService.CreateAsync(form);
+
+            if (result == VehicleSaveResult.Success)
             {
-                await context.Customers.AddAsync(newCustomer);
-                await context.SaveChangesAsync();
-
-                vehicle.CustomerId = newCustomer.Id;
+                return RedirectToAction(nameof(Index));
             }
 
-            await context.Vehicles.AddAsync(vehicle);
-            await context.SaveChangesAsync();
+            AddSaveErrors(result);
 
-            return RedirectToAction(nameof(Index));
-        }
+            await LoadVehicleFormData();
 
-        public async Task<IActionResult> Details(int id)
-        {
-            Vehicle? vehicle = await context.Vehicles
-                .Include(v => v.Customer)
-                .Include(v => v.VehicleCategory)
-                .FirstOrDefaultAsync(v => v.Id == id);
-
-            if (vehicle == null)
-            {
-                return NotFound();
-            }
-
-            return View(vehicle);
+            return View(form);
         }
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            Vehicle? vehicle = await context.Vehicles
-                .FirstOrDefaultAsync(v => v.Id == id);
+            var vehicle = await vehicleService.GetForEditAsync(id);
 
             if (vehicle == null)
             {
@@ -176,31 +88,45 @@ namespace DetailingStudio.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Vehicle vehicle)
+        public async Task<IActionResult> Edit(
+    [FromRoute] int id,
+    VehicleFormModel form)
         {
-            ModelState.Remove(nameof(Vehicle.Customer));
-            ModelState.Remove(nameof(Vehicle.VehicleCategory));
+            if (id != form.Id)
+            {
+                return NotFound();
+            }
 
             if (!ModelState.IsValid)
             {
                 await LoadVehicleFormData();
-                return View(vehicle);
+
+                return View(form);
             }
 
-            context.Vehicles.Update(vehicle);
-            await context.SaveChangesAsync();
+            var result = await vehicleService.EditAsync(id, form);
 
-            return RedirectToAction(nameof(Index));
+            if (result == VehicleSaveResult.NotFound)
+            {
+                return NotFound();
+            }
+
+            if (result == VehicleSaveResult.Success)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            AddSaveErrors(result);
+
+            await LoadVehicleFormData();
+
+            return View(form);
         }
-
 
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            Vehicle? vehicle = await context.Vehicles
-                .Include(v => v.VehicleCategory)
-                .Include(v => v.Customer)
-                .FirstOrDefaultAsync(v => v.Id == id);
+            var vehicle = await vehicleService.GetByIdAsync(id);
 
             if (vehicle == null)
             {
@@ -215,16 +141,82 @@ namespace DetailingStudio.Controllers
         [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            Vehicle? vehicle = await context.Vehicles
-                .FirstOrDefaultAsync(v => v.Id == id);
-            if (vehicle == null)
+            var result = await vehicleService.DeleteAsync(id);
+
+            if (result == VehicleDeleteResult.NotFound)
             {
                 return NotFound();
             }
-            context.Vehicles.Remove(vehicle);
-            await context.SaveChangesAsync();
+
+            if (result == VehicleDeleteResult.HasOrders)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "This vehicle cannot be deleted because it has detailing orders.");
+
+                var vehicle = await vehicleService.GetByIdAsync(id);
+
+                if (vehicle == null)
+                {
+                    return NotFound();
+                }
+
+                return View("Delete", vehicle);
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
+        private async Task LoadVehicleFormData()
+        {
+            var customers = await customerService.GetAllAsync();
+
+            ViewBag.Customers = customers;
+
+            ViewBag.CustomerOptions = customers
+                .Select(c => new SelectListItem
+                {
+                    Value = c.Id.ToString(),
+                    Text = $"{c.FirstName} {c.LastName} - {c.PhoneNumber}"
+                })
+                .ToList();
+
+            var categories = await vehicleService.GetCategoriesAsync();
+
+            ViewBag.VehicleCategories = new SelectList(
+                categories,
+                "Id",
+                "Name");
+        }
+
+        private void AddSaveErrors(VehicleSaveResult result)
+        {
+            switch (result)
+            {
+                case VehicleSaveResult.InvalidCustomer:
+                    ModelState.AddModelError(
+                        nameof(VehicleFormModel.CustomerId),
+                        "The selected customer does not exist.");
+                    break;
+
+                case VehicleSaveResult.InvalidCategory:
+                    ModelState.AddModelError(
+                        nameof(VehicleFormModel.VehicleCategoryId),
+                        "The selected category does not exist.");
+                    break;
+
+                case VehicleSaveResult.InvalidOwnerInput:
+                    ModelState.AddModelError(
+                        nameof(VehicleFormModel.OwnerInput),
+                        "Enter the customer as: FirstName LastName PhoneNumber");
+                    break;
+
+                default:
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "An unexpected error occurred.");
+                    break;
+            }
+        }
     }
 }

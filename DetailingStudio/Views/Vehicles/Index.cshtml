@@ -1,5 +1,5 @@
-﻿@model IEnumerable<DetailingStudio.Data.Models.Vehicle>
-@using DetailingStudio.Data.Models
+﻿@model IEnumerable<VehicleViewModel>
+
 
 @{
     ViewData["Title"] = "Vehicles";
@@ -27,7 +27,7 @@
     </thead>
 
     <tbody>
-        @foreach (Vehicle vehicle in Model)
+        @foreach (VehicleViewModel vehicle in Model)
         {
             <tr>
                 <td>@vehicle.Make</td>
@@ -36,11 +36,10 @@
                 <td>@vehicle.Year</td>
 
                 <td>
-                    @vehicle.Customer.FirstName
-                    @vehicle.Customer.LastName
+                    @vehicle.CustomerName
                 </td>
 
-                <td><span class="badge bg-secondary">@vehicle.VehicleCategory.Name</span></td>
+                <td><span class="badge bg-secondary">@vehicle.VehicleCategoryName</span></td>
 
                 <td>
                     <a asp-action="Details"

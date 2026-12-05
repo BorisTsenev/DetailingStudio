@@ -18,7 +18,7 @@ namespace DetailingStudio.Services.Core
         public async Task<IEnumerable<CustomerViewModel>> GetAllAsync()
         {
             return await GetCustomerQuery()
-                .OrderBy(c => c.LastName)
+                .OrderBy(c => c.CreatedOn)
                 .ThenBy(c => c.FirstName)
                 .ToListAsync();
         }

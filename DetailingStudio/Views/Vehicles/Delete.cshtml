@@ -1,4 +1,4 @@
-﻿@model DetailingStudio.Data.Models.Vehicle
+﻿@model VehicleViewModel
 
 @{
     ViewData["Title"] = "Delete Vehicle";
@@ -16,8 +16,8 @@
     <p><strong>VIN Number:</strong> @Model.VinNumber</p>
     <p><strong>Year:</strong> @Model.Year</p>
 	<p><strong>Color:</strong> @Model.Color</p>
-	<p><strong>Vehicle Category:</strong> @Model.VehicleCategory.Name</p>
-	<p><strong>Owner:</strong> @Model.Customer.FirstName @Model.Customer.LastName @Model.Customer.PhoneNumber</p>
+	<p><strong>Vehicle Category:</strong> @Model.VehicleCategoryName</p>
+	<p><strong>Owner:</strong> @Model.CustomerName @Model.CustomerPhoneNumber</p>
 
 </div>
 

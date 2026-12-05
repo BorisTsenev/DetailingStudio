@@ -1,5 +1,5 @@
-﻿@using DetailingStudio.Data.Models
-@model DetailingStudio.Data.Models.Vehicle
+﻿
+@model VehicleFormModel
 
 @{
     ViewData["Title"] = "Add Vehicle";
@@ -45,18 +45,20 @@
         <span asp-validation-for="Color" class="text-danger"></span>
     </div>
     <div class="mb-3">
-        <label class="form-label">Owner</label>
+        <label asp-for="OwnerInput" class="form-label">
+            Owner
+        </label>
 
-        <input type="text"
+        <input asp-for="OwnerInput"
+               type="text"
                id="customerSearch"
                list="customersList"
-               name="ownerInput"
                class="form-control"
                placeholder="Search by name or phone..."
                autocomplete="off" />
 
         <datalist id="customersList">
-            @foreach (Customer customer in ViewBag.Customers)
+            @foreach (CustomerViewModel customer in ViewBag.Customers)
             {
                 <option value="@($"{customer.FirstName} {customer.LastName} {customer.PhoneNumber}")"
                         data-id="@customer.Id">
@@ -65,8 +67,11 @@
         </datalist>
 
         <input type="hidden"
-               id="selectedCustomerId"
-               name="selectedCustomerId" />
+               asp-for="CustomerId"
+               id="customerId" />
+
+        <span asp-validation-for="OwnerInput"
+              class="text-danger"></span>
 
         <span asp-validation-for="CustomerId"
               class="text-danger"></span>
@@ -105,9 +110,14 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        const customerSearch = document.getElementById("customerSearch");
-        const customerId = document.getElementById("customerId");
-        const customerOptions = document.querySelectorAll("#customersList option");
+        const customerSearch =
+            document.getElementById("customerSearch");
+
+        const customerId =
+            document.getElementById("customerId");
+
+        const customerOptions =
+            document.querySelectorAll("#customersList option");
 
         customerSearch.addEventListener("input", function () {
             customerId.value = "";

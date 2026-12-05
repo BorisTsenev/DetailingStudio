@@ -1,5 +1,5 @@
-﻿@model DetailingStudio.Data.Models.Vehicle
-@using DetailingStudio.Data.Models
+﻿@model VehicleFormModel
+
 
 @{
     ViewData["Title"] = "Edit Vehicle";
@@ -7,8 +7,10 @@
 
 <div class="page-heading"><div><p class="eyebrow">Studio management / Vehicles</p><h1>Edit Vehicle</h1><p class="page-description">Vehicle records, registration and ownership.</p></div></div>
 
-<form class="studio-form" asp-action="Edit" method="post">
-
+<form class="studio-form" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger">
+    </div>
     <input type="hidden" asp-for="Id" />
 
     <div class="mb-3">
