@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\DetailingStudio.Data.Common\DetailingStudio.Data.Common.csproj" />
     <ProjectReference Include="..\DetailingStudio.Data.Models\DetailingStudio.Data.Models.csproj" />
     <ProjectReference Include="..\DetailingStudio.GCommon\DetailingStudio.GCommon.csproj" />
   </ItemGroup>

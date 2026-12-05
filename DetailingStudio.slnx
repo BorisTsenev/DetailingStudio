@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Data/">
+    <Project Path="DetailingStudio.Data.Common/DetailingStudio.Data.Common.csproj" Id="5ffa0b4a-f650-4abb-a20b-b598d12ba711" />
     <Project Path="DetailingStudio.Data.Models/DetailingStudio.Data.Models.csproj" Id="0678dda6-d5c4-4d62-a087-db3adc23c899" />
     <Project Path="DetailingStudio.Data/DetailingStudio.Data.csproj" Id="aa6dbe3c-f0d1-4f44-a4f8-ef24d4aa6aa7" />
   </Folder>

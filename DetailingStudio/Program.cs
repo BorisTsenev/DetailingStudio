@@ -1,6 +1,8 @@
 using DetailingStudio.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using DetailingStudio.Data.Common.Interfaces;
+using DetailingStudio.Data.Repositories;
 
 namespace DetailingStudio
 {
@@ -19,6 +21,11 @@ namespace DetailingStudio
             builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
                 .AddEntityFrameworkStores<DetailingStudioDbContext>();
             builder.Services.AddControllersWithViews();
+
+
+            builder.Services.AddScoped(
+                typeof(IRepository<>),
+                typeof(Repository<>));
 
             var app = builder.Build();
 
