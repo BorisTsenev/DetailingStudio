@@ -1,4 +1,4 @@
-﻿@model DetailingStudio.Data.Models.DetailingOrder
+﻿@model DetailingStudio.Web.ViewModels.Orders.OrderEditFormModel
 
 @{
     ViewData["Title"] = "Edit Order";
@@ -10,7 +10,9 @@
       asp-route-id="@Model.Id"
       method="post">
 
-    <div asp-validation-summary="ModelOnly"
+    <input type="hidden" asp-for="Id" />
+
+    <div asp-validation-summary="All"
          class="text-danger mb-3">
     </div>
 
@@ -19,9 +21,8 @@
             Appointment
         </label>
 
-        <input type="datetime-local"
-               name="appointmentDate"
-               value="@Model.AppointmentDate.ToString("yyyy-MM-ddTHH:mm")"
+        <input asp-for="AppointmentDate"
+               type="datetime-local"
                class="form-control" />
     </div>
 
@@ -30,30 +31,15 @@
             Status
         </label>
 
-        <select name="status"
-                class="form-select">
-
-            <option value="Pending"
-                    selected="@(Model.Status == "Pending")">
-                Pending
-            </option>
-
-            <option value="In Progress"
-                    selected="@(Model.Status == "In Progress")">
-                In Progress
-            </option>
-
-            <option value="Completed"
-                    selected="@(Model.Status == "Completed")">
-                Completed
-            </option>
-
-            <option value="Cancelled"
-                    selected="@(Model.Status == "Cancelled")">
-                Cancelled
-            </option>
-
+        <select asp-for="Status" class="form-select">
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
         </select>
+
+        <span asp-validation-for="Status"
+              class="text-danger"></span>
     </div>
 
     <div class="mb-3">
@@ -61,7 +47,7 @@
             Notes
         </label>
 
-        <textarea name="notes"
+        <textarea asp-for="Notes"
                   class="form-control"
                   rows="4">@Model.Notes</textarea>
     </div>

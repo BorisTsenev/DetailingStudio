@@ -35,6 +35,7 @@ namespace DetailingStudio
             builder.Services.AddScoped<IExpenseService, ExpenseService>();
             builder.Services.AddScoped<IDashboardService, DashboardService>();
             builder.Services.AddScoped<IServiceService, ServiceService>();
+            builder.Services.AddScoped<IDetailingOrderService, OrderService>();
 
             var app = builder.Build();
 

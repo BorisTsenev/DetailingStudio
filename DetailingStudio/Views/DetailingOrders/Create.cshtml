@@ -1,5 +1,4 @@
 ﻿@using DetailingStudio.Data.Models
-@using DetailingStudio.Data.Models.Enums
 @model DetailingStudio.Models.ViewModels.DetailingOrderCreateViewModel
 
 @{
@@ -15,7 +14,7 @@
 
 <form class="studio-form order-form" asp-action="Create" method="post">
 
-    <div asp-validation-summary="ModelOnly"
+    <div asp-validation-summary="All"
          class="text-danger mb-3">
     </div>
 
@@ -30,7 +29,7 @@
                    name="vehicleMode"
                    id="existingVehicleMode"
                    value="existing"
-                   checked />
+                   checked="@(Model.VehicleMode == "existing")" />
 
             <label class="form-check-label"
                    for="existingVehicleMode">
@@ -43,7 +42,8 @@
                    type="radio"
                    name="vehicleMode"
                    id="newVehicleMode"
-                   value="new" />
+                   value="new"
+                   checked="@(Model.VehicleMode == "new")" />
 
             <label class="form-check-label"
                    for="newVehicleMode">
@@ -113,7 +113,7 @@
                        name="customerMode"
                        id="existingCustomerMode"
                        value="existing"
-                       checked />
+                       checked="@(Model.CustomerMode == "existing")" />
 
                 <label class="form-check-label"
                        for="existingCustomerMode">
@@ -126,7 +126,8 @@
                        type="radio"
                        name="customerMode"
                        id="newCustomerMode"
-                       value="new" />
+                       value="new"
+                       checked="@(Model.CustomerMode == "new")" />
 
                 <label class="form-check-label"
                        for="newCustomerMode">
@@ -359,7 +360,8 @@
                        type="checkbox"
                        name="SelectedServiceIds"
                        value="@service.Id"
-                       id="service-@service.Id" />
+                       id="service-@service.Id" 
+                       checked="@(Model.SelectedServiceIds.Contains(service.Id))" />
 
                 <label class="form-check-label"
                        for="service-@service.Id">
@@ -400,7 +402,8 @@
                        type="checkbox"
                        name="SelectedServiceIds"
                        value="@service.Id"
-                       id="service-@service.Id" />
+                       id="service-@service.Id"
+                       checked="@(Model.SelectedServiceIds.Contains(service.Id))" />
 
                 <label class="form-check-label"
                        for="service-@service.Id">

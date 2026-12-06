@@ -26,4 +26,10 @@ public class DetailingOrderCreateViewModel
 
     public List<int> SelectedServiceIds { get; set; }
         = new List<int>();
+
+
+
+    public string VehicleMode { get; set; } = "existing";
+
+    public string CustomerMode { get; set; } = "existing";
 }
