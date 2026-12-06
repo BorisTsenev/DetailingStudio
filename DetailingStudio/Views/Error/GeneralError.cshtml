@@ -1,0 +1,26 @@
+﻿@model int
+
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container text-center py-5">
+
+    <h1 class="display-1 fw-bold text-danger">
+        @Model
+    </h1>
+
+    <h2>An error occurred</h2>
+
+    <p class="text-muted mt-3">
+        Your request could not be completed.
+    </p>
+
+    <a asp-controller="Dashboard"
+       asp-action="Index"
+       asp-area=""
+       class="btn btn-primary mt-3">
+        Back to Home
+    </a>
+
+</div>
