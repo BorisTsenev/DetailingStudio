@@ -1,4 +1,4 @@
-﻿@model DetailingStudio.Data.Models.Expense
+﻿@model ExpenseViewModel
 
 @{
     ViewData["Title"] = "Expense Details";
@@ -21,7 +21,7 @@
 
     <p>
         <strong>Category:</strong>
-        @Model.ExpenseCategory.Name
+        @Model.ExpenseCategoryName
     </p>
 
     <p>

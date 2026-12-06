@@ -1,10 +1,9 @@
-﻿@using DetailingStudio.Data.Models
-@model DetailingStudio.Data.Models.Expense
+﻿@model ExpenseFormModel
 
 @{
     ViewData["Title"] = "Edit Expense";
 
-    List<ExpenseCategory> categories =
+    IEnumerable<ExpenseCategoryViewModel> categories =
         ViewBag.ExpenseCategories;
 }
 
@@ -61,7 +60,7 @@
         <select asp-for="ExpenseCategoryId"
                 class="form-select">
 
-            @foreach (ExpenseCategory category in categories)
+            @foreach (ExpenseCategoryViewModel category in categories)
             {
                 <option value="@category.Id">
                     @category.Name

@@ -1,10 +1,9 @@
-﻿@using DetailingStudio.Data.Models
-@model DetailingStudio.Data.Models.Expense
+﻿@model ExpenseFormModel
 
 @{
     ViewData["Title"] = "Add Expense";
 
-    List<ExpenseCategory> categories = ViewBag.ExpenseCategories;
+    IEnumerable<ExpenseCategoryViewModel> categories = ViewBag.ExpenseCategories;
 }
 
 <div class="page-heading"><div><p class="eyebrow">Studio management / Expenses</p><h1>Add Expense</h1><p class="page-description">Keep your studio spending clear and organised.</p></div></div>
@@ -63,7 +62,7 @@
                 -- Select Category --
             </option>
 
-            @foreach (ExpenseCategory category in categories)
+            @foreach (ExpenseCategoryViewModel category in categories)
             {
                 <option value="@category.Id">
                     @category.Name

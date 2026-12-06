@@ -1,77 +1,62 @@
-﻿using DetailingStudio.Data;
-using DetailingStudio.Data.Models;
+﻿using DetailingStudio.Services.Core;
+using DetailingStudio.Services.Core.Interfaces;
+using DetailingStudio.Web.ViewModels.Expenses;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace DetailingStudio.Controllers
 {
     public class ExpensesController : Controller
     {
-        private readonly DetailingStudioDbContext context;
+        private readonly IExpenseService expenseService;
 
-        public ExpensesController(DetailingStudioDbContext context)
+        public ExpensesController(IExpenseService expenseService)
         {
-            this.context = context;
+            this.expenseService = expenseService;
         }
-
 
         public async Task<IActionResult> Index()
         {
-            List<Expense> expenses = await context.Expenses
-                .Include(e => e.ExpenseCategory)
-                .OrderByDescending(e => e.ExpenseDate)
-                .ToListAsync();
-
-
-            return View(expenses);
+            return View(await expenseService.GetAllAsync());
         }
 
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            ViewBag.ExpenseCategories = await context.ExpenseCategories
-                .ToListAsync();
+            await LoadCategoriesAsync();
 
-            Expense expense = new Expense
-            {
-                ExpenseDate = DateTime.Today
-            };
-
-            return View(expense);
+            return View(new ExpenseFormModel());
         }
-
-
 
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Expense expense)
+        public async Task<IActionResult> Create(ExpenseFormModel form)
         {
-            ModelState.Remove(nameof(Expense.ExpenseCategory));
-
             if (!ModelState.IsValid)
             {
-                ViewBag.ExpenseCategories =
-                    await context.ExpenseCategories.ToListAsync();
-
-                return View(expense);
+                await LoadCategoriesAsync();
+                return View(form);
             }
 
-            expense.CreatedOn = DateTime.Now;
+            var result = await expenseService.CreateAsync(form);
 
-            await context.Expenses.AddAsync(expense);
-            await context.SaveChangesAsync();
+            if (result == ExpenseSaveResult.Success)
+            {
+                return RedirectToAction(nameof(Index));
+            }
 
-            return RedirectToAction(nameof(Index));
+            AddSaveErrors(result);
+
+            await LoadCategoriesAsync();
+
+            return View(form);
         }
 
 
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            Expense? expense = await context.Expenses
-                .Include(e => e.ExpenseCategory)
-                .FirstOrDefaultAsync(e => e.Id == id);
+            var expense = await expenseService.GetByIdAsync(id);
 
             if (expense == null)
             {
@@ -80,65 +65,60 @@ namespace DetailingStudio.Controllers
 
             return View(expense);
         }
-
-
 
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            Expense? expense = await context.Expenses
-                .FirstOrDefaultAsync(e => e.Id == id);
+            var expense = await expenseService.GetForEditAsync(id);
 
             if (expense == null)
             {
                 return NotFound();
             }
 
-            ViewBag.ExpenseCategories =
-                await context.ExpenseCategories.ToListAsync();
+            await LoadCategoriesAsync();
 
             return View(expense);
         }
 
 
-
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Expense expense)
+        public async Task<IActionResult> Edit(
+            [FromRoute] int id, ExpenseFormModel form)
         {
-            if (id != expense.Id)
+            if (id != form.Id)
             {
                 return BadRequest();
             }
 
-            ModelState.Remove(nameof(Expense.ExpenseCategory));
+
 
             if (!ModelState.IsValid)
             {
-                ViewBag.ExpenseCategories =
-                    await context.ExpenseCategories.ToListAsync();
-
-                return View(expense);
+                await LoadCategoriesAsync();
+                return View(form);
             }
 
-            Expense? existingExpense = await context.Expenses
-                .FirstOrDefaultAsync(e => e.Id == id);
 
-            if (existingExpense == null)
+            var result = await expenseService.EditAsync(id, form);
+
+            if (result == ExpenseSaveResult.NotFound)
             {
                 return NotFound();
             }
 
-            existingExpense.Description = expense.Description;
-            existingExpense.Amount = expense.Amount;
-            existingExpense.ExpenseDate = expense.ExpenseDate;
-            existingExpense.ExpenseCategoryId = expense.ExpenseCategoryId;
-            existingExpense.Notes = expense.Notes;
+            if (result == ExpenseSaveResult.Success)
+            {
+                return RedirectToAction(nameof(Index));
+            }
 
-            await context.SaveChangesAsync();
+            AddSaveErrors(result);
 
-            return RedirectToAction(nameof(Index));
+            await LoadCategoriesAsync();
+
+            return View(form);
         }
 
 
@@ -146,9 +126,7 @@ namespace DetailingStudio.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            Expense? expense = await context.Expenses
-                .Include(e => e.ExpenseCategory)
-                .FirstOrDefaultAsync(e => e.Id == id);
+            var expense = await expenseService.GetByIdAsync(id);
 
             if (expense == null)
             {
@@ -159,26 +137,57 @@ namespace DetailingStudio.Controllers
         }
 
 
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            Expense? expense = await context.Expenses
-                .FirstOrDefaultAsync(e => e.Id == id);
+            bool isDeleted = await expenseService.DeleteAsync(id);
 
-            if (expense == null)
+
+            if (!isDeleted)
             {
                 return NotFound();
             }
-
-            context.Expenses.Remove(expense);
-            await context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
         }
 
 
+        private async Task LoadCategoriesAsync()
+        {
+            ViewBag.ExpenseCategories =
+                await expenseService.GetCategoriesAsync();
 
+        }
+
+        private void AddSaveErrors(ExpenseSaveResult result)
+        {
+            switch (result)
+            {
+                case ExpenseSaveResult.InvalidCategory:
+                    ModelState.AddModelError(
+                        nameof(ExpenseFormModel.ExpenseCategoryId),
+                        "The selected category does not exist.");
+                    break;
+
+
+                case ExpenseSaveResult.InvalidAmount:
+                    ModelState.AddModelError(
+                        nameof(ExpenseFormModel.Amount),
+                        "Enter a valid expense amount.");
+                    break;
+
+
+                default:
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "An unexpected error occurred.");
+                    break;
+            }
+
+
+        }
     }
 }
