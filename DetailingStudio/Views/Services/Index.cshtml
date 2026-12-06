@@ -1,5 +1,5 @@
-﻿@model IEnumerable<DetailingStudio.Data.Models.Service>
-@using DetailingStudio.Data.Models
+﻿@model IEnumerable<ServiceViewModel>
+
 
 @{
     ViewData["Title"] = "Services";
@@ -43,6 +43,14 @@
     </div>
 </form>
 
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info">
+        @TempData["Message"]
+    </div>
+}
+
 <div class="table-responsive table-panel"><table class="table table-striped">
     <thead>
         <tr>
@@ -56,7 +64,7 @@
     </thead>
 
     <tbody>
-        @foreach (Service service in Model)
+        @foreach (ServiceViewModel service in Model)
         {
             <tr>
                 <td><strong>@service.Name</strong><br /><span class="service-type" data-type="@service.ServiceType">@service.ServiceType</span></td>
@@ -64,19 +72,19 @@
                 <td>@service.Description</td>
 
                 <td>
-                    @foreach (ServicePrice price in service.ServicePrices)
+                    @foreach (var price in service.ServicePrices)
                     {
                         <span class="badge bg-secondary">
-                            @price.VehicleCategory.Name
+                            @price.VehicleCategoryName
                         </span>
                     }
                 </td>
 
                 <td>
-                    @foreach (ServicePrice price in service.ServicePrices)
+                    @foreach (var price in service.ServicePrices)
                     {
                         <div>
-                            <strong>@price.VehicleCategory.Name:</strong>
+                            <strong>@price.VehicleCategoryName:</strong>
                             @price.Price.ToString("F2")
                         </div>
                     }

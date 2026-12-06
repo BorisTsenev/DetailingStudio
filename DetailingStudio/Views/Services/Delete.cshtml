@@ -1,5 +1,4 @@
-﻿@model DetailingStudio.Data.Models.Service
-@using DetailingStudio.Data.Models
+﻿@model ServiceViewModel
 
 
 @{
@@ -39,12 +38,12 @@
         </thead>
 
         <tbody>
-            @foreach (ServicePrice price in Model.ServicePrices)
+            @foreach (var price in Model.ServicePrices)
             {
                 <tr>
                     <td>
                         <span class="badge bg-secondary">
-                            @price.VehicleCategory.Name
+                            @price.VehicleCategoryName
                         </span>
                     </td>
 

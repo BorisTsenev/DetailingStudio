@@ -1,5 +1,4 @@
 ﻿@model DetailingStudio.Models.ViewModels.ServiceCreateViewModel
-@using DetailingStudio.Data.Models.Enums
 
 @{
     ViewData["Title"] = "Create Service";
@@ -54,9 +53,6 @@
 
             <input type="hidden"
                    asp-for="ServicePrices[i].VehicleCategoryId" />
-
-            <input type="hidden"
-                   asp-for="ServicePrices[i].VehicleCategoryName" />
 
             <label class="form-label">
                 @Model.ServicePrices[i].VehicleCategoryName

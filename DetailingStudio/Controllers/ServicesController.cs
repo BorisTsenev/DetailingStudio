@@ -1,26 +1,27 @@
-﻿using DetailingStudio.Data;
-using DetailingStudio.Data.Models;
+﻿using DetailingStudio.Models.ViewModels;
+using DetailingStudio.Services.Core;
+using DetailingStudio.Services.Core.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using DetailingStudio.Models.ViewModels;
-
 
 namespace DetailingStudio.Controllers
 {
     public class ServicesController : Controller
     {
-        private readonly DetailingStudioDbContext context;
+        private readonly IServiceService serviceService;
+        private readonly IVehicleService vehicleService;
 
-        public ServicesController(DetailingStudioDbContext context)
+        public ServicesController(
+            IServiceService serviceService,
+            IVehicleService vehicleService)
         {
-            this.context = context;
+            this.serviceService = serviceService;
+            this.vehicleService = vehicleService;
         }
 
         public async Task<IActionResult> Index(int? categoryId)
         {
-            List<VehicleCategory> categories = await context.VehicleCategories
-                .ToListAsync();
+            var categories = await vehicleService.GetCategoriesAsync();
 
             ViewBag.Categories = new SelectList(
                 categories,
@@ -30,99 +31,45 @@ namespace DetailingStudio.Controllers
 
             ViewBag.SelectedCategoryId = categoryId;
 
-            IQueryable<Service> servicesQuery = context.Services
-                .Include(s => s.ServicePrices)
-                .ThenInclude(sp => sp.VehicleCategory);
-
-            if (categoryId.HasValue)
-            {
-                servicesQuery = servicesQuery
-                    .Where(s => s.ServicePrices
-                        .Any(sp => sp.VehicleCategoryId == categoryId.Value));
-            }
-
-            List<Service> services = await servicesQuery.ToListAsync();
-
-            return View(services);
+            return View(await serviceService.GetAllAsync(categoryId));
         }
 
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            List<VehicleCategory> categories = await context.VehicleCategories
-                .ToListAsync();
-
-            ServiceCreateViewModel viewModel = new ServiceCreateViewModel();
-
-            foreach (VehicleCategory category in categories)
-            {
-                viewModel.ServicePrices.Add(new ServicePriceInputModel
-                {
-                    VehicleCategoryId = category.Id,
-                    VehicleCategoryName = category.Name
-                });
-            }
-
-            return View(viewModel);
+            return View(await serviceService.GetCreateModelAsync());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(ServiceCreateViewModel viewModel)
+        public async Task<IActionResult> Create(
+            ServiceCreateViewModel form)
         {
-            List<VehicleCategory> categories = await context.VehicleCategories
-                .ToListAsync();
-
-            foreach (VehicleCategory category in categories)
-            {
-                bool hasPrice = viewModel.ServicePrices
-                    .Any(sp => sp.VehicleCategoryId == category.Id);
-
-                if (!hasPrice)
-                {
-                    ModelState.AddModelError(
-                        "",
-                        $"A price for category {category.Name} is required.");
-                }
-            }
-
             if (!ModelState.IsValid)
             {
-                return View(viewModel);
+                await PrepareInvalidFormAsync(form);
+
+                return View(form);
             }
 
-            Service service = new Service
-            {
-                Name = viewModel.Name,
-                Description = viewModel.Description,
-                IsActive = viewModel.IsActive,
-                ServiceType = viewModel.ServiceType
-            };
+            var result = await serviceService.CreateAsync(form);
 
-            foreach (ServicePriceInputModel priceInput in viewModel.ServicePrices)
+            if (result == ServiceSaveResult.Success)
             {
-                ServicePrice servicePrice = new ServicePrice
-                {
-                    VehicleCategoryId = priceInput.VehicleCategoryId,
-                    Price = priceInput.Price
-                };
-
-                service.ServicePrices.Add(servicePrice);
+                return RedirectToAction(nameof(Index));
             }
 
-            await context.Services.AddAsync(service);
-            await context.SaveChangesAsync();
+            AddSaveErrors(result);
 
-            return RedirectToAction(nameof(Index));
+            await PrepareInvalidFormAsync(form);
+
+            return View(form);
         }
 
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
-            Service? service = await context.Services
-                .Include(s => s.ServicePrices)
-                    .ThenInclude(sp => sp.VehicleCategory)
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var service = await serviceService.GetByIdAsync(id);
 
             if (service == null)
             {
@@ -135,91 +82,56 @@ namespace DetailingStudio.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            Service? service = await context.Services
-                .Include(s => s.ServicePrices)
-                .ThenInclude(sp => sp.VehicleCategory)
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var form = await serviceService.GetForEditAsync(id);
 
-            if (service == null)
+            if (form == null)
             {
                 return NotFound();
             }
 
-            ServiceCreateViewModel viewModel = new ServiceCreateViewModel
-            {
-                Name = service.Name,
-                Description = service.Description,
-                IsActive = service.IsActive,
-                ServiceType = service.ServiceType
-            };
-
-            foreach (ServicePrice servicePrice in service.ServicePrices)
-            {
-                viewModel.ServicePrices.Add(new ServicePriceInputModel
-                {
-                    VehicleCategoryId = servicePrice.VehicleCategoryId,
-                    VehicleCategoryName = servicePrice.VehicleCategory.Name,
-                    Price = servicePrice.Price
-                });
-            }
-
-
             ViewBag.ServiceId = id;
 
-            return View(viewModel);
+            return View(form);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
-    int id,
-    ServiceCreateViewModel viewModel)
+            [FromRoute] int id,
+            ServiceCreateViewModel form)
         {
-            Service? service = await context.Services
-                .Include(s => s.ServicePrices)
-                .FirstOrDefaultAsync(s => s.Id == id);
+            ViewBag.ServiceId = id;
 
-            if (service == null)
+            if (!ModelState.IsValid)
+            {
+                await PrepareInvalidFormAsync(form);
+
+                return View(form);
+            }
+
+            var result = await serviceService.EditAsync(id, form);
+
+            if (result == ServiceSaveResult.NotFound)
             {
                 return NotFound();
             }
 
-            if (!ModelState.IsValid)
+            if (result == ServiceSaveResult.Success)
             {
-                return View(viewModel);
+                return RedirectToAction(nameof(Index));
             }
 
-            service.Name = viewModel.Name;
-            service.Description = viewModel.Description;
-            service.IsActive = viewModel.IsActive;
-            service.ServiceType = viewModel.ServiceType;
+            AddSaveErrors(result);
 
-            foreach (ServicePriceInputModel priceInput in viewModel.ServicePrices)
-            {
-                ServicePrice? servicePrice = service.ServicePrices
-                    .FirstOrDefault(sp =>
-                        sp.VehicleCategoryId == priceInput.VehicleCategoryId);
+            await PrepareInvalidFormAsync(form);
 
-                if (servicePrice != null)
-                {
-                    servicePrice.Price = priceInput.Price;
-                }
-            }
-
-            await context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
+            return View(form);
         }
-
-
 
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            Service? service = await context.Services
-                .Include(s => s.ServicePrices)
-                .ThenInclude(sp => sp.VehicleCategory)
-                .FirstOrDefaultAsync(v => v.Id == id);
+            var service = await serviceService.GetByIdAsync(id);
 
             if (service == null)
             {
@@ -234,34 +146,72 @@ namespace DetailingStudio.Controllers
         [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            Service? service = await context.Services
-                .Include(s => s.ServicePrices)
-                .FirstOrDefaultAsync(s => s.Id == id);
+            var result = await serviceService.DeleteAsync(id);
 
-            if (service == null)
+            if (result == ServiceDeleteResult.NotFound)
             {
                 return NotFound();
             }
 
-            bool isUsedInOrder = await context.DetailingOrderServices
-                .AnyAsync(os => os.ServiceId == id);
-
-            if (isUsedInOrder)
+            if (result == ServiceDeleteResult.Deactivated)
             {
-                service.IsActive = false;
-
-                await context.SaveChangesAsync();
-
-                return RedirectToAction(nameof(Index));
+                TempData["Message"] =
+                    "The service is used in existing orders and was deactivated.";
             }
-
-            context.ServicePrices.RemoveRange(service.ServicePrices);
-            context.Services.Remove(service);
-
-            await context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
         }
 
+        private void AddSaveErrors(ServiceSaveResult result)
+        {
+            switch (result)
+            {
+                case ServiceSaveResult.InvalidPrices:
+
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Enter one valid price for every vehicle category.");
+                    break;
+
+                case ServiceSaveResult.InvalidServiceType:
+
+                    ModelState.AddModelError(
+                        nameof(ServiceCreateViewModel.ServiceType),
+                        "Invalid service type.");
+                    break;
+
+                default:
+
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "An unexpected error occurred.");
+                    break;
+            }
+        }
+
+        private async Task PrepareInvalidFormAsync(
+            ServiceCreateViewModel form)
+        {
+            bool sameCategories =
+                await serviceService.PrepareFormAsync(form);
+
+            if (!sameCategories)
+            {
+                var keys = ModelState.Keys
+                    .Where(k => k.StartsWith(
+                        nameof(ServiceCreateViewModel.ServicePrices),
+                        StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                foreach (var key in keys)
+                {
+                    ModelState.Remove(key);
+                }
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Check the prices for all vehicle categories.");
+            }
+        }
     }
 }
