@@ -11,6 +11,7 @@ namespace DetailingStudio.Services.Core
 {
     public class OrderService : IDetailingOrderService
     {
+        private const int PageSize = 10;
         private readonly IRepository<DetailingOrder> orderRepository;
         private readonly IRepository<Vehicle> vehicleRepository;
         private readonly IRepository<Customer> customerRepository;
@@ -40,6 +41,71 @@ namespace DetailingStudio.Services.Core
                 .OrderByDescending(o => o.CreatedOn)
                 .ToListAsync();
         }
+
+
+        public async Task<OrderQueryModel> GetPagedAsync(
+    string? searchTerm,
+    string? status,
+    int currentPage)
+        {
+            IQueryable<DetailingOrder> query = GetOrderQuery();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                searchTerm = searchTerm.Trim();
+
+                query = query.Where(o =>
+                    o.Vehicle.Make.Contains(searchTerm) ||
+                    o.Vehicle.Model.Contains(searchTerm) ||
+                    (o.Vehicle.Make + " " +
+                        o.Vehicle.Model).Contains(searchTerm) ||
+                    o.Vehicle.RegistrationNumber.Contains(searchTerm) ||
+                    o.Vehicle.Customer.FirstName.Contains(searchTerm) ||
+                    o.Vehicle.Customer.LastName.Contains(searchTerm) ||
+                    (o.Vehicle.Customer.FirstName + " " +
+                        o.Vehicle.Customer.LastName).Contains(searchTerm) ||
+                    o.Vehicle.Customer.PhoneNumber.Contains(searchTerm));
+            }
+
+            if (!string.IsNullOrWhiteSpace(status) &&
+                IsStatusValid(status))
+            {
+                query = query.Where(o => o.Status == status);
+            }
+            else
+            {
+                status = null;
+            }
+
+            int totalOrders = await query.CountAsync();
+
+            int totalPages = (int)Math.Ceiling(
+                (double)totalOrders / PageSize);
+
+            currentPage = Math.Clamp(
+                currentPage, 1, Math.Max(1, totalPages));
+
+            List<DetailingOrder> orders = await query
+                .OrderByDescending(o => o.CreatedOn)
+                .ThenByDescending(o => o.Id)
+                .Skip((currentPage - 1) * PageSize)
+                .Take(PageSize)
+                .ToListAsync();
+
+            OrderQueryModel model = new OrderQueryModel
+            {
+                SearchTerm = searchTerm,
+                Status = status,
+                CurrentPage = currentPage,
+                PageSize = PageSize,
+                TotalOrders = totalOrders,
+                TotalPages = totalPages,
+                Orders = orders
+            };
+
+            return model;
+        }
+
 
         public async Task<DetailingOrder?> GetByIdAsync(int id)
         {

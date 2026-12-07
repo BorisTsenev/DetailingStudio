@@ -22,11 +22,12 @@ namespace DetailingStudio.Controllers
             this.customerService = customerService;
         }
 
-        public async Task<IActionResult> Index()
+        [HttpGet]
+        public async Task<IActionResult> Index(string? searchTerm, int currentPage = 1)
         {
-            var vehicles = await vehicleService.GetAllAsync();
+            VehicleQueryModel model = await vehicleService.GetPagedAsync(searchTerm, currentPage);
 
-            return View(vehicles);
+            return View(model);
         }
 
         public async Task<IActionResult> Details(int id)

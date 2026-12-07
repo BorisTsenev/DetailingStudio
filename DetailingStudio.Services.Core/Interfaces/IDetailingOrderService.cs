@@ -27,5 +27,7 @@ namespace DetailingStudio.Services.Core.Interfaces
             List<Service> ServicesList,
             List<Customer> Customers
         )> GetCreateDataAsync();
+
+        Task<OrderQueryModel> GetPagedAsync(string? searchTerm, string? status, int currentPage);)
     }
 }

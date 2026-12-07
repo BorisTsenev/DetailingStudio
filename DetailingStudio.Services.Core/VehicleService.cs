@@ -10,6 +10,7 @@ namespace DetailingStudio.Services.Core
 {
     public class VehicleService : IVehicleService
     {
+        private const int PageSize = 10;
         private readonly IRepository<Vehicle> vehicleRepository;
         private readonly IRepository<Customer> customerRepository;
         private readonly IRepository<VehicleCategory> categoryRepository;
@@ -19,6 +20,57 @@ namespace DetailingStudio.Services.Core
             this.vehicleRepository = vehicleRepository;
             this.customerRepository = customerRepository;
             this.categoryRepository = categoryRepository;
+        }
+
+
+        public async Task<VehicleQueryModel> GetPagedAsync(
+    string? searchTerm, int currentPage)
+        {
+            IQueryable<VehicleViewModel> query = GetVehicleQuery();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                searchTerm = searchTerm.Trim();
+
+                query = query.Where(v =>
+                    v.Make.Contains(searchTerm) ||
+                    v.Model.Contains(searchTerm) ||
+                    (v.Make + " " + v.Model).Contains(searchTerm) ||
+                    v.RegistrationNumber.Contains(searchTerm) ||
+                    v.CustomerName.Contains(searchTerm) ||
+                    v.CustomerPhoneNumber.Contains(searchTerm) ||
+                    v.VehicleCategoryName.Contains(searchTerm) ||
+                    (v.VinNumber != null &&
+                        v.VinNumber.Contains(searchTerm)));
+            }
+
+            int totalVehicles = await query.CountAsync();
+
+            int totalPages = (int)Math.Ceiling(
+                (double)totalVehicles / PageSize);
+
+            currentPage = Math.Clamp(
+                currentPage, 1, Math.Max(1, totalPages));
+
+            List<VehicleViewModel> vehicles = await query
+                .OrderBy(v => v.Make)
+                .ThenBy(v => v.Model)
+                .ThenBy(v => v.Id)
+                .Skip((currentPage - 1) * PageSize)
+                .Take(PageSize)
+                .ToListAsync();
+
+            VehicleQueryModel model = new VehicleQueryModel
+            {
+                SearchTerm = searchTerm,
+                CurrentPage = currentPage,
+                PageSize = PageSize,
+                TotalVehicles = totalVehicles,
+                TotalPages = totalPages,
+                Vehicles = vehicles
+            };
+
+            return model;
         }
 
         public async Task<IEnumerable<VehicleViewModel>> GetAllAsync()

@@ -17,5 +17,7 @@ namespace DetailingStudio.Services.Core.Interfaces
         Task<VehicleDeleteResult> DeleteAsync(int id);
 
         Task<IEnumerable<VehicleCategoryViewModel>> GetCategoriesAsync();
+
+        Task<VehicleQueryModel> GetPagedAsync(string? searchTerm, int currentPage);
     }
 }
