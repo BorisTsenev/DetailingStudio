@@ -15,5 +15,7 @@ namespace DetailingStudio.Services.Core.Interfaces
         Task<bool> EditAsync(int id, CustomerFormModel model);
 
         Task<CustomerDeleteResult> DeleteAsync(int id);
+
+        Task<CustomerQueryModel> GetPagedAsync(string? searchTerm, int currentPage);
     }
 }

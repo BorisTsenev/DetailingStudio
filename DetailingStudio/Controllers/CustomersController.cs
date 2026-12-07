@@ -15,10 +15,12 @@ namespace DetailingStudio.Controllers
         {
             this.customerService = customerService;
         }
-        public async Task<IActionResult> Index()
+
+        [HttpGet]
+        public async Task<IActionResult> Index(string? searchTerm, int currentPage = 1)
         {
-            IEnumerable<CustomerViewModel> customers = await customerService.GetAllAsync();
-            return View(customers);
+            CustomerQueryModel model = await customerService.GetPagedAsync(searchTerm, currentPage);
+            return View(model);
         }
 
         public async Task<IActionResult> Details(int id)

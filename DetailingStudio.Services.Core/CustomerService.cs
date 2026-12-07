@@ -8,6 +8,7 @@ namespace DetailingStudio.Services.Core
 {
     public class CustomerService : ICustomerService
     {
+        private const int PageSize = 10;
         private readonly IRepository<Customer> repository;
 
         public CustomerService(IRepository<Customer> repository)
@@ -22,6 +23,54 @@ namespace DetailingStudio.Services.Core
                 .ThenBy(c => c.FirstName)
                 .ToListAsync();
         }
+
+        // Search customers
+        public async Task<CustomerQueryModel> GetPagedAsync(
+    string? searchTerm, int currentPage)
+        {
+            IQueryable<CustomerViewModel> query = GetCustomerQuery();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                searchTerm = searchTerm.Trim();
+
+                query = query.Where(c =>
+                    c.FirstName.Contains(searchTerm) ||
+                    c.LastName.Contains(searchTerm) ||
+                    (c.FirstName + " " + c.LastName).Contains(searchTerm) ||
+                    c.PhoneNumber.Contains(searchTerm) ||
+                    (c.Email != null && c.Email.Contains(searchTerm)));
+            }
+
+            int totalCustomers = await query.CountAsync();
+
+            int totalPages = (int)Math.Ceiling(
+                (double)totalCustomers / PageSize);
+
+            currentPage = Math.Clamp(
+                currentPage, 1, Math.Max(1, totalPages));
+
+            List<CustomerViewModel> customers = await query
+                .OrderBy(c => c.CreatedOn)
+                .ThenBy(c => c.FirstName)
+                .ThenBy(c => c.Id)
+                .Skip((currentPage - 1) * PageSize)
+                .Take(PageSize)
+                .ToListAsync();
+
+            CustomerQueryModel model = new CustomerQueryModel
+            {
+                SearchTerm = searchTerm,
+                CurrentPage = currentPage,
+                PageSize = PageSize,
+                TotalCustomers = totalCustomers,
+                TotalPages = totalPages,
+                Customers = customers
+            };
+
+            return model;
+        }
+
 
         public async Task<CustomerViewModel?> GetByIdAsync(int id)
         {
