@@ -1,11 +1,14 @@
-﻿using DetailingStudio.Models.ViewModels;
+﻿using DetailingStudio.GCommon;
+using DetailingStudio.Models.ViewModels;
 using DetailingStudio.Services.Core;
 using DetailingStudio.Services.Core.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace DetailingStudio.Controllers
 {
+    [Authorize]
     public class ServicesController : Controller
     {
         private readonly IServiceService serviceService;
@@ -34,12 +37,14 @@ namespace DetailingStudio.Controllers
             return View(await serviceService.GetAllAsync(categoryId));
         }
 
+        [Authorize(Roles = RoleConstants.Administrator)]
         [HttpGet]
         public async Task<IActionResult> Create()
         {
             return View(await serviceService.GetCreateModelAsync());
         }
 
+        [Authorize(Roles = RoleConstants.Administrator)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
@@ -66,6 +71,7 @@ namespace DetailingStudio.Controllers
             return View(form);
         }
 
+        [Authorize(Roles = RoleConstants.Administrator)]
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
@@ -79,6 +85,7 @@ namespace DetailingStudio.Controllers
             return View(service);
         }
 
+        [Authorize(Roles = RoleConstants.Administrator)]
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -94,6 +101,7 @@ namespace DetailingStudio.Controllers
             return View(form);
         }
 
+        [Authorize(Roles = RoleConstants.Administrator)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -128,6 +136,7 @@ namespace DetailingStudio.Controllers
             return View(form);
         }
 
+        [Authorize(Roles = RoleConstants.Administrator)]
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
@@ -141,6 +150,7 @@ namespace DetailingStudio.Controllers
             return View(service);
         }
 
+        [Authorize(Roles = RoleConstants.Administrator)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ActionName("Delete")]

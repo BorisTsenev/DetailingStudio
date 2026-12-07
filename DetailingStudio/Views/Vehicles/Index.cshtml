@@ -1,4 +1,5 @@
-﻿@model IEnumerable<VehicleViewModel>
+﻿@using DetailingStudio.GCommon
+@model IEnumerable<VehicleViewModel>
 
 
 @{
@@ -53,12 +54,14 @@
                        class="btn btn-warning">
                         Edit
                     </a>
-
+                        @if (User.IsInRole(RoleConstants.Administrator))
+                        {
                     <a asp-action="Delete"
                        asp-route-id="@vehicle.Id"
                        class="btn btn-danger">
                         Delete
                     </a>
+                        }
                 </td>
             </tr>
         }

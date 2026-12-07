@@ -1,3 +1,6 @@
+
+@using DetailingStudio.GCommon
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,16 +17,45 @@
 	<a class="skip-link" href="#main-content">Skip to content</a><header class="app-header">
 		<nav class="navbar navbar-expand-xl">
 			<div class="container-fluid app-nav">
-				<a class="navbar-brand" asp-area="" asp-controller="Dashboard" asp-action="Index"><span class="brand-mark" aria-hidden="true">DS</span>Detailing<span class="brand-light">Studio</span></a>
-				<div class="d-flex align-items-center gap-2 order-xl-last"><button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch color theme"><span aria-hidden="true">&#9680;</span><span class="theme-label">Theme</span></button><button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+				@if (User.IsInRole(RoleConstants.Administrator))
+				{
+					<a class="navbar-brand"
+					   asp-area="Administration"
+					   asp-controller="Dashboard"
+					   asp-action="Index">
+						<span class="brand-mark" aria-hidden="true">DS</span>
+						Detailing<span class="brand-light">Studio</span>
+					</a>
+				}
+				else
+				{
+					<a class="navbar-brand"
+					   asp-area=""
+					   asp-controller="DetailingOrders"
+					   asp-action="Index">
+						<span class="brand-mark" aria-hidden="true">DS</span>
+						Detailing<span class="brand-light">Studio</span>
+					</a>
+				}
+				<div class="d-flex align-items-center gap-2 order-xl-last">
+					<button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch color theme"><span aria-hidden="true">&#9680;</span><span class="theme-label">Theme</span></button><button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
 						aria-expanded="false" aria-label="Toggle navigation">
 					<span class="navbar-toggler-icon"></span>
 				</button></div>
 				<div class="navbar-collapse collapse justify-content-between" id="navbarSupportedContent">
 					<ul class="navbar-nav flex-grow-1">
-						<li class="nav-item">
-							<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "page" : null)" asp-area="" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
-						</li>
+						@if (User.IsInRole(RoleConstants.Administrator))
+							{
+								<li class="nav-item">
+									<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")"
+									   aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "page" : null)"
+									   asp-area="Administration"
+									   asp-controller="Dashboard"
+									   asp-action="Index">
+										Dashboard
+									</a>
+								</li>
+							}
 						
 						<li class="nav-item">
 							<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Customers" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Customers" ? "page" : null)" asp-area="" asp-controller="Customers" asp-action="Index">Customers</a>
@@ -39,11 +71,18 @@
 						<li class="nav-item">
 							<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "DetailingOrders" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "DetailingOrders" ? "page" : null)" asp-area="" asp-controller="DetailingOrders" asp-action="Index">Orders</a>
 						</li>
-
-						<li class="nav-item">
-							<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "page" : null)" asp-area="" asp-controller="Expenses" asp-action="Index">Expenses</a>
-						</li>
-
+						@if (User.IsInRole(RoleConstants.Administrator))
+							{
+								<li class="nav-item">
+									<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "active" : "")"
+									   aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Expenses" ? "page" : null)"
+									   asp-area="Administration"
+									   asp-controller="Expenses"
+									   asp-action="Index">
+										Expenses
+									</a>
+								</li>
+							}
 						<li class="nav-item">
 							<a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" aria-current="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "page" : null)" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
 						</li>

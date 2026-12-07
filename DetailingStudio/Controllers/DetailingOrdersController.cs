@@ -1,10 +1,13 @@
 ﻿using DetailingStudio.Models.ViewModels;
 using DetailingStudio.Services.Core.Interfaces;
 using DetailingStudio.Web.ViewModels.Orders;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DetailingStudio.Controllers
 {
+
+    [Authorize]
     public class DetailingOrdersController : Controller
     {
         private readonly IDetailingOrderService orderService;

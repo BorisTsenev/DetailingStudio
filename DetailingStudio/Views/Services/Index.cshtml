@@ -1,4 +1,5 @@
-﻿@model IEnumerable<ServiceViewModel>
+﻿@using DetailingStudio.GCommon
+@model IEnumerable<ServiceViewModel>
 
 
 @{
@@ -100,18 +101,22 @@
                        class="btn btn-info">
                         Details
                     </a>
-
+                        @if (User.IsInRole(RoleConstants.Administrator))
+                        {
                     <a asp-action="Edit"
                        asp-route-id="@service.Id"
                        class="btn btn-warning">
                         Edit
                     </a>
-
+                        }
+                        @if (User.IsInRole(RoleConstants.Administrator))
+                        {
                     <a asp-action="Delete"
                        asp-route-id="@service.Id"
                        class="btn btn-danger">
                         Delete
                     </a>
+                        }
                 </td>
             </tr>
         }

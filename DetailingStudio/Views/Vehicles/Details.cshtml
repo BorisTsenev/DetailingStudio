@@ -1,4 +1,5 @@
-﻿@model VehicleViewModel
+﻿@using DetailingStudio.GCommon
+@model VehicleViewModel
 @{
     ViewData["Title"] = "Vehicle Details";
 }
@@ -17,11 +18,14 @@
     <p><strong>Owner:</strong> @Model.CustomerName @Model.CustomerPhoneNumber</p>
 </div>
 </section>
-<a asp-action="Delete"
-   asp-route-id="@Model.Id"
-   class="btn btn-danger">
-    Delete
-</a>
+@if (User.IsInRole(RoleConstants.Administrator))
+{
+    <a asp-action="Delete"
+    asp-route-id="@Model.Id"
+    class="btn btn-danger">
+        Delete
+    </a>
+}
 <a asp-action="Edit"
    asp-route-id="@Model.Id"
    class="btn btn-warning">

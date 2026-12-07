@@ -1,4 +1,5 @@
-﻿
+﻿@using DetailingStudio.GCommon
+
 @model ServiceViewModel
 
 @{
@@ -61,10 +62,12 @@
    class="btn btn-secondary">
     Back
 </a>
-
-<a asp-controller="Services"
-   asp-action="Edit"
-   asp-route-id="@Model.Id"
-   class="btn btn-warning">
-    Edit
-</a>
+@if (User.IsInRole(RoleConstants.Administrator))
+{
+    <a asp-controller="Services"
+    asp-action="Edit"
+    asp-route-id="@Model.Id"
+    class="btn btn-warning">
+        Edit
+    </a>
+}

@@ -1,11 +1,13 @@
 ﻿using DetailingStudio.Services.Core;
 using DetailingStudio.Services.Core.Interfaces;
 using DetailingStudio.Web.ViewModels.Expenses;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace DetailingStudio.Controllers
+namespace DetailingStudio.Areas.Administration.Controllers
 {
-    public class ExpensesController : Controller
+    
+    public class ExpensesController : AdminBaseController
     {
         private readonly IExpenseService expenseService;
 

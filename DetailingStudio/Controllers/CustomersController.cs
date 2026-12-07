@@ -1,10 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using DetailingStudio.Web.ViewModels.Customers;
 using DetailingStudio.Services.Core;
-using DetailingStudio.Services.Core.Interfaces; 
+using DetailingStudio.Services.Core.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using DetailingStudio.GCommon;
 
 namespace DetailingStudio.Controllers
 {
+    [Authorize]
     public class CustomersController : Controller
     {
         private readonly ICustomerService customerService;
@@ -88,6 +91,7 @@ namespace DetailingStudio.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = RoleConstants.Administrator)]
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
@@ -101,6 +105,7 @@ namespace DetailingStudio.Controllers
             return View(customer);
         }
 
+        [Authorize(Roles = RoleConstants.Administrator)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ActionName("Delete")]

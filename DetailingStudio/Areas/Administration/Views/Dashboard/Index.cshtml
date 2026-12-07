@@ -6,7 +6,7 @@
     ViewData["Title"] = "Dashboard";
 }
 
-<div class="page-heading"><div><p class="eyebrow">Studio overview</p><h1>Dashboard</h1><p class="page-description">Your studio&#8217;s performance, at a glance.</p></div><a asp-controller="DetailingOrders" asp-action="Create" class="btn btn-primary">+ Create Order</a></div>
+<div class="page-heading"><div><p class="eyebrow">Studio overview</p><h1>Dashboard</h1><p class="page-description">Your studio&#8217;s performance, at a glance.</p></div><a asp-area="" asp-controller="DetailingOrders" asp-action="Create" class="btn btn-primary">+ Create Order</a></div>
 
 
 <div class="row g-3 mb-4 kpi-grid">
@@ -203,7 +203,8 @@
                         </td>
 
                         <td>
-                            <a asp-controller="DetailingOrders"
+                            <a asp-area=""
+                                asp-controller="DetailingOrders"
                                asp-action="Details"
                                asp-route-id="@order.Id"
                                class="btn btn-sm btn-info">

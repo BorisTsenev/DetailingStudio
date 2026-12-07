@@ -1,5 +1,6 @@
 ﻿@model IEnumerable<CustomerViewModel>
 @using DetailingStudio.Data.Models
+@using DetailingStudio.GCommon
 
 @{
     ViewData["Title"] = "Customers";
@@ -40,12 +41,15 @@
                        class="btn btn-warning">
                         Edit
                     </a>
+                        @if (User.IsInRole(RoleConstants.Administrator))
+                        {
                     <a asp-controller="Customers"
                        asp-action="Delete"
                        asp-route-id="@customer.Id"
                        class="btn btn-danger">
                         Delete
                     </a>
+                        }
                 </td>
             </tr>
         }

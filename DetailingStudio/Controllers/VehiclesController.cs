@@ -3,9 +3,12 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using DetailingStudio.Services.Core;
 using DetailingStudio.Services.Core.Interfaces;
 using DetailingStudio.Web.ViewModels.Vehicles;
+using Microsoft.AspNetCore.Authorization;
+using DetailingStudio.GCommon;
 
 namespace DetailingStudio.Controllers
 {
+    [Authorize]
     public class VehiclesController : Controller
     {
         private readonly IVehicleService vehicleService;
@@ -123,6 +126,7 @@ namespace DetailingStudio.Controllers
             return View(form);
         }
 
+        [Authorize(Roles = RoleConstants.Administrator)]
         [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
@@ -136,6 +140,7 @@ namespace DetailingStudio.Controllers
             return View(vehicle);
         }
 
+        [Authorize(Roles = RoleConstants.Administrator)]
         [HttpPost]
         [ValidateAntiForgeryToken]
         [ActionName("Delete")]

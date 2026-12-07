@@ -1,11 +1,14 @@
 using DetailingStudio.Data;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using DetailingStudio.Data.Common.Interfaces;
 using DetailingStudio.Data.Repositories;
-using DetailingStudio.Services.Core.Interfaces;
-using DetailingStudio.Services.Core;
+using DetailingStudio.GCommon;
 using DetailingStudio.Infrastructure.Seeding;
+using DetailingStudio.Services.Core;
+using DetailingStudio.Services.Core.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DetailingStudio
 {
@@ -43,6 +46,20 @@ namespace DetailingStudio
                 .AddEntityFrameworkStores<DetailingStudioDbContext>();
 
 
+            builder.Services.AddAuthorization(options =>
+            {
+                AuthorizationPolicy policy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .RequireRole(
+                        RoleConstants.Administrator,
+                        RoleConstants.Employee)
+                    .Build();
+
+                options.DefaultPolicy = policy;
+                options.FallbackPolicy = policy;
+            });
+
+
             builder.Services.ConfigureApplicationCookie(options =>
             {
                 options.LoginPath = "/Identity/Account/Login";
@@ -59,7 +76,10 @@ namespace DetailingStudio
             });
 
 
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+            });
 
 
             builder.Services.AddScoped(
@@ -90,9 +110,10 @@ namespace DetailingStudio
 
             app.UseStatusCodePagesWithReExecute("/Error/{0}");
 
-            app.UseStaticFiles();
+           
 
             app.UseHttpsRedirection();
+            app.UseStaticFiles();
 
             app.UseRouting();
 
@@ -100,11 +121,20 @@ namespace DetailingStudio
 
             app.UseAuthorization();
 
-            app.MapStaticAssets();
+            app.MapStaticAssets().Add(endpointBuilder =>
+            {
+                endpointBuilder.Metadata.Add(new AllowAnonymousAttribute());
+            });
+
+
+            app.MapControllerRoute(
+                name: "areas",
+                pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+
 
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Dashboard}/{action=Index}/{id?}");
+                pattern: "{controller=Home}/{action=Index}/{id?}");
 
             app.MapRazorPages()
                .WithStaticAssets();

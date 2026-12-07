@@ -1,10 +1,12 @@
 ﻿using DetailingStudio.Services.Core.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 
-namespace DetailingStudio.Controllers
+namespace DetailingStudio.Areas.Administration.Controllers
 {
-    public class DashboardController : Controller
+    
+    public class DashboardController : AdminBaseController
     {
         private readonly IDashboardService dashboardService;
 
