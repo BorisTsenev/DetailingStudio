@@ -7,7 +7,9 @@
   <Folder Name="/Services/">
     <Project Path="DetailingStudio.Services.Core/DetailingStudio.Services.Core.csproj" Id="ed7e0276-1e40-44b0-88bd-0791011ef826" />
   </Folder>
-  <Folder Name="/Tests/" />
+  <Folder Name="/Tests/">
+    <Project Path="DetailingStudio.Services.Tests/DetailingStudio.Services.Tests.csproj" Id="3d3ea2a4-897b-4bea-8c3f-62398d3e8a28" />
+  </Folder>
   <Folder Name="/Web/">
     <Project Path="DetailingStudio.Web.ViewModels/DetailingStudio.Web.ViewModels.csproj" Id="0f25e80d-c9e3-4f2a-8531-eb4a2a066ca5" />
     <Project Path="DetailingStudio/DetailingStudio.csproj" />

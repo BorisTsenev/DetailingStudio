@@ -28,6 +28,6 @@ namespace DetailingStudio.Services.Core.Interfaces
             List<Customer> Customers
         )> GetCreateDataAsync();
 
-        Task<OrderQueryModel> GetPagedAsync(string? searchTerm, string? status, int currentPage);)
+        Task<OrderQueryModel> GetPagedAsync(string? searchTerm, string? status, int currentPage);
     }
 }
