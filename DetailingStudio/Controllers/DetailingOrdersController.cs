@@ -18,9 +18,10 @@ namespace DetailingStudio.Controllers
             this.orderService = orderService;
         }
 
-        public async Task<IActionResult> Index(string? searchTerm, string? status, int page = 1)
+        [HttpGet]
+        public async Task<IActionResult> Index(string? searchTerm, string? status, int currentPage = 1)
         {
-            OrderQueryModel model = await orderService.GetPagedAsync(searchTerm, status, page);
+            OrderQueryModel model = await orderService.GetPagedAsync(searchTerm, status, currentPage);
 
             return View(model);
         }
