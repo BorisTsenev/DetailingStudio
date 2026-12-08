@@ -1,0 +1,9 @@
+erDiagram
+    CUSTOMER ||--o{ VEHICLE : owns
+    VEHICLE_CATEGORY ||--o{ VEHICLE : classifies
+    VEHICLE ||--o{ DETAILING_ORDER : has
+    DETAILING_ORDER ||--o{ DETAILING_ORDER_SERVICE : contains
+    SERVICE ||--o{ DETAILING_ORDER_SERVICE : referenced_by
+    SERVICE ||--o{ SERVICE_PRICE : has
+    VEHICLE_CATEGORY ||--o{ SERVICE_PRICE : determines
+    EXPENSE_CATEGORY ||--o{ EXPENSE : classifies

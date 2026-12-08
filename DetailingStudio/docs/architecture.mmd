@@ -1,0 +1,14 @@
+flowchart TD
+    U[Browser] <--> W[ASP.NET Core MVC and Razor Views]
+    W --> A[Identity and authorization]
+    W --> C[Controllers and Areas]
+    C <--> V[ViewModels]
+    C --> I[Service interfaces]
+    I --> S[Business services]
+    S --> R[Generic repository interface]
+    R --> P[Repository implementation]
+    P --> D[EF Core DbContext]
+    D --> DB[(SQL Server)]
+    A --> D
+    T[NUnit service tests] --> S
+    T --> M[Mock repositories or EF InMemory]
