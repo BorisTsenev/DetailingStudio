@@ -1,0 +1,174 @@
+﻿@model CustomerQueryModel
+@using DetailingStudio.GCommon
+
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Studio management / Customers</p>
+        <h1>Customers</h1>
+        <p class="page-description">
+            Customer relationships and contact information.
+        </p>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between gap-3 mb-3">
+
+    <a asp-controller="Customers"
+       asp-action="Create"
+       class="btn btn-primary">
+        Add Customer
+    </a>
+
+    <form asp-controller="Customers"
+          asp-action="Index"
+          method="get"
+          class="d-flex gap-2">
+
+        <input type="text"
+               name="searchTerm"
+               value="@Model.SearchTerm"
+               class="form-control"
+               placeholder="Search customers..."
+               aria-label="Search customers" />
+
+        <button type="submit" class="btn btn-primary">
+            Search
+        </button>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Clear
+        </a>
+
+    </form>
+
+</div>
+
+<p class="text-muted">
+    Total customers: @Model.TotalCustomers
+</p>
+
+<div class="table-responsive table-panel">
+
+    <table class="table table-striped">
+
+        <thead>
+            <tr>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @if (!Model.Customers.Any())
+            {
+                <tr>
+                    <td colspan="5" class="text-center">
+                        No customers found.
+                    </td>
+                </tr>
+            }
+
+            @foreach (CustomerViewModel customer in Model.Customers)
+            {
+                <tr>
+                    <td>@customer.FirstName</td>
+                    <td>@customer.LastName</td>
+                    <td>@customer.PhoneNumber</td>
+                    <td>@customer.Email</td>
+
+                    <td>
+
+                        <a asp-controller="Customers"
+                           asp-action="Details"
+                           asp-route-id="@customer.Id"
+                           class="btn btn-info">
+                            Details
+                        </a>
+
+                        <a asp-controller="Customers"
+                           asp-action="Edit"
+                           asp-route-id="@customer.Id"
+                           class="btn btn-warning">
+                            Edit
+                        </a>
+
+                        @if (User.IsInRole(RoleConstants.Administrator))
+                        {
+                            <a asp-controller="Customers"
+                               asp-action="Delete"
+                               asp-route-id="@customer.Id"
+                               class="btn btn-danger">
+                                Delete
+                            </a>
+                        }
+
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>
+
+@if (Model.TotalPages > 0)
+{
+    <div class="d-flex justify-content-between
+        align-items-center mt-3">
+
+        <div>
+
+            @if (Model.CurrentPage > 1)
+            {
+                <a asp-action="Index"
+                   asp-route-currentPage="@(Model.CurrentPage - 1)"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   class="btn btn-outline-primary">
+                    Previous
+                </a>
+            }
+            else
+            {
+                <button class="btn btn-outline-primary" disabled>
+                    Previous
+                </button>
+            }
+
+        </div>
+
+        <span>
+            Page @Model.CurrentPage of @Model.TotalPages
+        </span>
+
+        <div>
+
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a asp-action="Index"
+                   asp-route-currentPage="@(Model.CurrentPage + 1)"
+                   asp-route-searchTerm="@Model.SearchTerm"
+                   class="btn btn-outline-primary">
+                    Next
+                </a>
+            }
+            else
+            {
+                <button class="btn btn-outline-primary" disabled>
+                    Next
+                </button>
+            }
+
+        </div>
+
+    </div>
+}

@@ -1,0 +1,38 @@
+﻿@using DetailingStudio.GCommon
+@model VehicleViewModel
+@{
+    ViewData["Title"] = "Vehicle Details";
+}
+
+<div class="page-heading"><div><p class="eyebrow">Studio management / Vehicles</p><h1>Vehicle Details</h1><p class="page-description">Vehicle records, registration and ownership.</p></div></div>
+
+<section class="record-panel">
+<div>
+    <p><strong>Make:</strong> @Model.Make</p>
+    <p><strong>Model:</strong> @Model.Model</p>
+    <p><strong>Registration Number:</strong> @Model.RegistrationNumber</p>
+    <p><strong>VIN Number:</strong> @Model.VinNumber</p>
+    <p><strong>Year:</strong> @Model.Year</p>
+    <p><strong>Color:</strong> @Model.Color</p>
+    <p><strong>Vehicle Category:</strong> @Model.VehicleCategoryName</p>
+    <p><strong>Owner:</strong> @Model.CustomerName @Model.CustomerPhoneNumber</p>
+</div>
+</section>
+@if (User.IsInRole(RoleConstants.Administrator))
+{
+    <a asp-action="Delete"
+    asp-route-id="@Model.Id"
+    class="btn btn-danger">
+        Delete
+    </a>
+}
+<a asp-action="Edit"
+   asp-route-id="@Model.Id"
+   class="btn btn-warning">
+    Edit
+</a>
+<a asp-controller="Vehicles"
+   asp-action="Index"
+   class="btn btn-secondary">
+    Back
+</a>

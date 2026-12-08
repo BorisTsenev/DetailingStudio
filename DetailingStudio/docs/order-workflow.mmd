@@ -1,0 +1,16 @@
+flowchart TD
+    A[Create order] --> B{Existing vehicle?}
+    B -->|Yes| C[Select vehicle]
+    B -->|No| D{Existing customer?}
+    D -->|Yes| E[Select customer]
+    D -->|No| F[Enter customer details]
+    F --> G[Reuse by phone or create customer]
+    E --> H[Prepare new vehicle]
+    G --> H
+    C --> I[Select detailing services]
+    H --> I
+    I --> J[Validate availability and category prices]
+    J --> K{Valid order?}
+    K -->|No| L[Return validation errors]
+    K -->|Yes| M[Store price snapshots and save order]
+    M --> N[Order status: Pending]

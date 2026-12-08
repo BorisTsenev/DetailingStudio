@@ -1,0 +1,9 @@
+flowchart LR
+    A[Current service price] --> B[Order creation]
+    B --> C[Historical order price]
+    C --> D[Completed order in current month]
+    D --> E[Monthly revenue]
+    F[Monthly expense records] --> G[Monthly expenses]
+    E --> H[Revenue minus expenses]
+    G --> H
+    H --> I[Monthly profit]

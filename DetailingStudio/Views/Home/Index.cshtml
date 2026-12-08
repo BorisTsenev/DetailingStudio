@@ -1,0 +1,214 @@
+﻿@using DetailingStudio.GCommon
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Studio management / Home</p>
+        <h1>Welcome to DetailingStudio</h1>
+        <p class="page-description">
+            Manage your customers, vehicles, appointments
+            and detailing services in one place.
+        </p>
+    </div>
+</div>
+
+<div class="home-welcome mb-4">
+    <h2>Welcome back!</h2>
+
+    <p>@User.Identity?.Name</p>
+
+    @if (User.IsInRole(RoleConstants.Administrator))
+    {
+        <span class="badge bg-danger">Administrator</span>
+    }
+    else if (User.IsInRole(RoleConstants.Employee))
+    {
+        <span class="badge bg-primary">Employee</span>
+    }
+</div>
+
+<h3 class="mb-3">Studio Management</h3>
+
+<div class="row g-4">
+
+    <div class="col-md-6 col-xl-3">
+        <div class="home-module-card">
+            <div class="home-module-icon">👥</div>
+
+            <h4>Customers</h4>
+
+            <p>
+                Manage customer profiles, contact
+                information and relationships.
+            </p>
+
+            <a asp-area=""
+               asp-controller="Customers"
+               asp-action="Index"
+               class="btn btn-primary">
+                View Customers
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="home-module-card">
+            <div class="home-module-icon">🚘</div>
+
+            <h4>Vehicles</h4>
+
+            <p>
+                Manage vehicle records, registration
+                numbers and ownership.
+            </p>
+
+            <a asp-area=""
+               asp-controller="Vehicles"
+               asp-action="Index"
+               class="btn btn-primary">
+                View Vehicles
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="home-module-card">
+            <div class="home-module-icon">📋</div>
+
+            <h4>Orders</h4>
+
+            <p>
+                Create appointments, manage orders
+                and track their progress.
+            </p>
+
+            <a asp-area=""
+               asp-controller="DetailingOrders"
+               asp-action="Index"
+               class="btn btn-primary">
+                View Orders
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="home-module-card">
+            <div class="home-module-icon">✨</div>
+
+            <h4>Services</h4>
+
+            <p>
+                Explore detailing services and
+                prices for each vehicle category.
+            </p>
+
+            <a asp-area=""
+               asp-controller="Services"
+               asp-action="Index"
+               class="btn btn-primary">
+                View Services
+            </a>
+        </div>
+    </div>
+
+</div>
+
+@if (User.IsInRole(RoleConstants.Administrator))
+{
+    <h3 class="mt-5 mb-3">Administration</h3>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <div class="home-module-card admin-module-card">
+
+                <div class="home-module-icon">📊</div>
+
+                <h4>Dashboard</h4>
+
+                <p>
+                    Monitor monthly revenue, profit,
+                    completed orders and service statistics.
+                </p>
+
+                <a asp-area="Administration"
+                   asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="btn btn-primary">
+                    Open Dashboard
+                </a>
+
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="home-module-card admin-module-card">
+
+                <div class="home-module-icon">💰</div>
+
+                <h4>Expenses</h4>
+
+                <p>
+                    Track business expenses,
+                    operating costs and spending categories.
+                </p>
+
+                <a asp-area="Administration"
+                   asp-controller="Expenses"
+                   asp-action="Index"
+                   class="btn btn-primary">
+                    Manage Expenses
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+}
+
+<h3 class="mt-5 mb-3">Quick Actions</h3>
+
+<div class="d-flex flex-wrap gap-3 mb-4">
+
+    <a asp-area=""
+       asp-controller="DetailingOrders"
+       asp-action="Create"
+       class="btn btn-primary">
+        + Create Order
+    </a>
+
+    <a asp-area=""
+       asp-controller="Customers"
+       asp-action="Create"
+       class="btn btn-outline-primary">
+        + Add Customer
+    </a>
+
+    <a asp-area=""
+       asp-controller="Vehicles"
+       asp-action="Create"
+       class="btn btn-outline-primary">
+        + Add Vehicle
+    </a>
+
+    @if (User.IsInRole(RoleConstants.Administrator))
+    {
+        <a asp-area="Administration"
+           asp-controller="Expenses"
+           asp-action="Create"
+           class="btn btn-outline-primary">
+            + Add Expense
+        </a>
+
+        <a asp-area=""
+           asp-controller="Services"
+           asp-action="Create"
+           class="btn btn-outline-primary">
+            + Add Service
+        </a>
+    }
+
+</div>
