@@ -20,8 +20,8 @@
 				@if (User.IsInRole(RoleConstants.Administrator))
 				{
 					<a class="navbar-brand"
-					   asp-area="Administration"
-					   asp-controller="Dashboard"
+					   asp-area=""
+					   asp-controller="Home"
 					   asp-action="Index">
 						<span class="brand-mark" aria-hidden="true">DS</span>
 						Detailing<span class="brand-light">Studio</span>
@@ -31,7 +31,7 @@
 				{
 					<a class="navbar-brand"
 					   asp-area=""
-					   asp-controller="DetailingOrders"
+					   asp-controller="Home"
 					   asp-action="Index">
 						<span class="brand-mark" aria-hidden="true">DS</span>
 						Detailing<span class="brand-light">Studio</span>
