@@ -295,7 +295,7 @@ var assemblies = [
       { "name": "DetailingStudio.Services.Core.ExpenseService", "rp": "DetailingStudio.Services.Core_ExpenseService.html", "cl": 113, "ucl": 0, "cal": 113, "tl": 191, "cb": 16, "tb": 16, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "DetailingStudio.Services.Core.OrderSaveResult", "rp": "DetailingStudio.Services.Core_OrderSaveResult.html", "cl": 0, "ucl": 15, "cal": 15, "tl": 28, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "DetailingStudio.Services.Core.OrderService", "rp": "DetailingStudio.Services.Core_OrderService.html", "cl": 0, "ucl": 301, "cal": 301, "tl": 428, "cb": 0, "tb": 92, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "DetailingStudio.Services.Core.ServiceService", "rp": "DetailingStudio.Services.Core_ServiceService.html", "cl": 0, "ucl": 217, "cal": 217, "tl": 348, "cb": 0, "tb": 42, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "DetailingStudio.Services.Core.ServiceService", "rp": "DetailingStudio.Services.Core_ServiceService.html", "cl": 217, "ucl": 0, "cal": 217, "tl": 348, "cb": 42, "tb": 42, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "DetailingStudio.Services.Core.VehicleService", "rp": "DetailingStudio.Services.Core_VehicleService.html", "cl": 208, "ucl": 0, "cal": 208, "tl": 297, "cb": 28, "tb": 28, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
 ];
@@ -323,19 +323,7 @@ var riskHotspots = [
       { "value": 10, "exceeded": false },
     ]},
   {
-    "assembly": "DetailingStudio.Services.Core", "class": "DetailingStudio.Services.Core.ServiceService", "reportPath": "DetailingStudio.Services.Core_ServiceService.html", "methodName": "EditAsync()", "methodShortName": "EditAsync()", "fileIndex": 0, "line": 137,
-    "metrics": [
-      { "value": 110, "exceeded": true },
-      { "value": 10, "exceeded": false },
-    ]},
-  {
     "assembly": "DetailingStudio.Services.Core", "class": "DetailingStudio.Services.Core.OrderService", "reportPath": "DetailingStudio.Services.Core_OrderService.html", "methodName": "IsStatusValid(System.String)", "methodShortName": "IsStatusValid(...)", "fileIndex": 0, "line": 399,
-    "metrics": [
-      { "value": 72, "exceeded": true },
-      { "value": 8, "exceeded": false },
-    ]},
-  {
-    "assembly": "DetailingStudio.Services.Core", "class": "DetailingStudio.Services.Core.ServiceService", "reportPath": "DetailingStudio.Services.Core_ServiceService.html", "methodName": "PrepareFormAsync()", "methodShortName": "PrepareFormAsync()", "fileIndex": 0, "line": 242,
     "metrics": [
       { "value": 72, "exceeded": true },
       { "value": 8, "exceeded": false },
@@ -348,18 +336,6 @@ var riskHotspots = [
     ]},
   {
     "assembly": "DetailingStudio.Services.Core", "class": "DetailingStudio.Services.Core.OrderService", "reportPath": "DetailingStudio.Services.Core_OrderService.html", "methodName": "GetPagedAsync()", "methodShortName": "GetPagedAsync()", "fileIndex": 0, "line": 50,
-    "metrics": [
-      { "value": 42, "exceeded": true },
-      { "value": 6, "exceeded": false },
-    ]},
-  {
-    "assembly": "DetailingStudio.Services.Core", "class": "DetailingStudio.Services.Core.ServiceService", "reportPath": "DetailingStudio.Services.Core_ServiceService.html", "methodName": "CreateAsync()", "methodShortName": "CreateAsync()", "fileIndex": 0, "line": 99,
-    "metrics": [
-      { "value": 42, "exceeded": true },
-      { "value": 6, "exceeded": false },
-    ]},
-  {
-    "assembly": "DetailingStudio.Services.Core", "class": "DetailingStudio.Services.Core.ServiceService", "reportPath": "DetailingStudio.Services.Core_ServiceService.html", "methodName": "DeleteAsync()", "methodShortName": "DeleteAsync()", "fileIndex": 0, "line": 197,
     "metrics": [
       { "value": 42, "exceeded": true },
       { "value": 6, "exceeded": false },
